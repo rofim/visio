@@ -14,6 +14,9 @@ on:
 
 jobs:
   deploy:
+    permissions:
+      contents: read
+      id-token: write
     name: Deploy visio to ${{ github.ref_name == 'develop' && 'staging' || inputs.environment }}
     uses: ./.github/workflows/common-aws-pipeline-steps.yaml
     with:
