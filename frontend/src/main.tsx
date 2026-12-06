@@ -4,14 +4,11 @@
 import '@mui/material/styles/createTheme';
 
 import ReactDOM from 'react-dom/client';
-import { registerIcon } from '@vonage/vivid';
+import '@vonage/vivid/icon';
 import App from './App.jsx';
 import './i18n.js';
 import Logger from './logger';
 import { BackendLoggingProvider } from './logger/providers';
-
-// Register Vivid icons for use throughout the application
-registerIcon();
 
 /**
  * The root HTML element where the React application is rendered.
