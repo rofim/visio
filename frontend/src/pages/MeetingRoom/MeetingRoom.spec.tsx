@@ -1,5 +1,6 @@
 import '../../css/index.css';
-import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
+import { beforeEach, describe, expect, it, Mock, vi, onTestFinished } from 'vitest';
+import { RECORDING_POPUP_TIMEOUT_MS } from '@utils/constants';
 import { act, screen, waitFor } from '@testing-library/react';
 import { Publisher, Subscriber } from '@vonage/client-sdk-video';
 import { EventEmitter } from 'node:stream';
@@ -268,6 +269,10 @@ describe('MeetingRoom', () => {
   });
 
   it('informs the participants again when the recording resumes', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     let archiveId: string | null = 'archive-123';
     const { rerender } = render(<MeetingRoom />, {
       sessionContext: {
@@ -279,9 +284,14 @@ describe('MeetingRoom', () => {
     });
     expect(await screen.findByText('This meeting is being recorded')).toBeVisible();
 
+    act(() => {
+      vi.advanceTimersByTime(RECORDING_POPUP_TIMEOUT_MS);
+    });
+    expect(screen.queryByText('This meeting is being recorded')).not.toBeInTheDocument();
+
     archiveId = null;
     rerender(<MeetingRoom />);
-    expect(screen.queryByText('This meeting is being recorded')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('recordingIndicator')).not.toBeInTheDocument();
 
     archiveId = 'archive-456';
     rerender(<MeetingRoom />);
