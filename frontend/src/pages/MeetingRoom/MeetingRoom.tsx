@@ -12,7 +12,6 @@ import classNames from 'classnames';
 import useMeetingRoom from '../../hooks/useMeetingRoom';
 import { twMerge } from 'tailwind-merge';
 import RecordingIndicator from '../../components/MeetingRoom/RecordingIndicator';
-import RecordingPopUpIndicator from '@components/MeetingRoom/RecordingPopupIndicator';
 import { RECORDING_POPUP_TIMEOUT_MS } from '@utils/constants';
 import useRofimMeeting from '@rofim/hooks/useRofimMeeting';
 
@@ -53,12 +52,7 @@ const MeetingRoom = ({ fullSize = false, className }: MeetingRoomProps): ReactEl
     captionsErrorResponse,
     setCaptionsErrorResponse,
     captionsState,
-    recordingAlreadyNotified,
     archiveIdStartedBySelf,
-    archiveId,
-    shouldPromptRecordingConsent,
-    latestNotifiedArchiveId,
-    handleRecordingNotified,
   } = useMeetingRoom();
 
   useRofimMeeting();
@@ -73,7 +67,7 @@ const MeetingRoom = ({ fullSize = false, className }: MeetingRoomProps): ReactEl
         }
       )}
     >
-      {isRecording && !isSmallViewport && (
+      {isRecording && (
         <Box
           data-testid="meetingRoomRecordingIndicatorContainer"
           className="pointer-events-none absolute left-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-vera-dark-grey-opacity backdrop-blur-sm"
@@ -102,12 +96,6 @@ const MeetingRoom = ({ fullSize = false, className }: MeetingRoomProps): ReactEl
           setCaptionsErrorResponse={setCaptionsErrorResponse}
         />
       )}
-      {!recordingAlreadyNotified && (
-        <RecordingPopUpIndicator
-          shouldPromptRecordingConsent={shouldPromptRecordingConsent}
-          onNotified={handleRecordingNotified}
-        />
-      )}
       <Toolbar
         isSharingScreen={isSharingScreen}
         toggleShareScreen={toggleShareScreen}
@@ -121,17 +109,14 @@ const MeetingRoom = ({ fullSize = false, className }: MeetingRoomProps): ReactEl
         }
         captionsState={captionsState}
       />
-      {recordingAlreadyNotified &&
-        !archiveIdStartedBySelf &&
-        isRecording &&
-        archiveId !== latestNotifiedArchiveId && (
-          <PopupAlert
-            title={t('recording.popup.title')}
-            message={t('recording.popup.subtitle')}
-            severity="info"
-            timeout={RECORDING_POPUP_TIMEOUT_MS}
-          />
-        )}
+      {isRecording && !archiveIdStartedBySelf && (
+        <PopupAlert
+          title={t('recording.popup.title')}
+          message={t('recording.popup.subtitle')}
+          severity="info"
+          timeout={RECORDING_POPUP_TIMEOUT_MS}
+        />
+      )}
       {reconnecting && (
         <PopupAlert
           title={t('connectionAlert.reconnecting.title')}

@@ -239,6 +239,49 @@ describe('MeetingRoom', () => {
     expect(screen.getByTestId('recordingIndicator')).toBeVisible();
   });
 
+  it('keeps the recording indicator visible on small viewports', async () => {
+    (useMediaQuery as Mock).mockReturnValue(true);
+    initCredentialsToken();
+    render(<MeetingRoom />, {
+      sessionContext: {
+        initialValue: {
+          archiveId: 'archive-123',
+        },
+      },
+    });
+
+    expect(await screen.findByTestId('meetingRoomRecordingIndicatorContainer')).toBeVisible();
+  });
+
+  it('informs every participant of the recording without asking them anything', async () => {
+    initCredentialsToken();
+    render(<MeetingRoom />, {
+      sessionContext: {
+        initialValue: {
+          archiveId: 'archive-123',
+        },
+      },
+    });
+
+    expect(await screen.findByText('This meeting is being recorded')).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('does not mention any recording when nothing is recorded', async () => {
+    initCredentialsToken();
+    render(<MeetingRoom />, {
+      sessionContext: {
+        initialValue: {
+          archiveId: null,
+        },
+      },
+    });
+
+    expect(await screen.findByTestId('meetingRoom')).toBeVisible();
+    expect(screen.queryByText('This meeting is being recorded')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('recordingIndicator')).not.toBeInTheDocument();
+  });
+
   it('should call joinRoom on render only once', async () => {
     const { sessionContext, rerender } = render(<MeetingRoom />, {
       sessionContext: {
