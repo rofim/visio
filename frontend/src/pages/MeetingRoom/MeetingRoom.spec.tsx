@@ -1,5 +1,6 @@
 import '../../css/index.css';
-import { beforeEach, describe, expect, it, Mock, vi } from 'vitest';
+import { beforeEach, describe, expect, it, Mock, vi, onTestFinished } from 'vitest';
+import { RECORDING_POPUP_TIMEOUT_MS } from '@utils/constants';
 import { act, screen, waitFor } from '@testing-library/react';
 import { Publisher, Subscriber } from '@vonage/client-sdk-video';
 import { EventEmitter } from 'node:stream';
@@ -237,6 +238,79 @@ describe('MeetingRoom', () => {
 
     expect(await screen.findByTestId('meetingRoomRecordingIndicatorContainer')).toBeVisible();
     expect(screen.getByTestId('recordingIndicator')).toBeVisible();
+  });
+
+  it('keeps the recording indicator visible on small viewports', async () => {
+    (useMediaQuery as Mock).mockReturnValue(true);
+    initCredentialsToken();
+    render(<MeetingRoom />, {
+      sessionContext: {
+        initialValue: {
+          archiveId: 'archive-123',
+        },
+      },
+    });
+
+    expect(await screen.findByTestId('meetingRoomRecordingIndicatorContainer')).toBeVisible();
+  });
+
+  it('informs every participant of the recording without asking them anything', async () => {
+    initCredentialsToken();
+    render(<MeetingRoom />, {
+      sessionContext: {
+        initialValue: {
+          archiveId: 'archive-123',
+        },
+      },
+    });
+
+    expect(await screen.findByText('This meeting is being recorded')).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('informs the participants again when the recording resumes', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    let archiveId: string | null = 'archive-123';
+    const { rerender } = render(<MeetingRoom />, {
+      sessionContext: {
+        __interceptor: (context) => {
+          context.joinRoom = vi.fn();
+          context.archiveId = archiveId;
+        },
+      },
+    });
+    expect(await screen.findByText('This meeting is being recorded')).toBeVisible();
+
+    act(() => {
+      vi.advanceTimersByTime(RECORDING_POPUP_TIMEOUT_MS);
+    });
+    expect(screen.queryByText('This meeting is being recorded')).not.toBeInTheDocument();
+
+    archiveId = null;
+    rerender(<MeetingRoom />);
+    expect(screen.queryByTestId('recordingIndicator')).not.toBeInTheDocument();
+
+    archiveId = 'archive-456';
+    rerender(<MeetingRoom />);
+    expect(await screen.findByText('This meeting is being recorded')).toBeVisible();
+  });
+
+  it('does not mention any recording when nothing is recorded', async () => {
+    initCredentialsToken();
+    render(<MeetingRoom />, {
+      sessionContext: {
+        initialValue: {
+          archiveId: null,
+        },
+      },
+    });
+
+    expect(await screen.findByTestId('meetingRoom')).toBeVisible();
+    expect(screen.queryByText('This meeting is being recorded')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('recordingIndicator')).not.toBeInTheDocument();
   });
 
   it('should call joinRoom on render only once', async () => {

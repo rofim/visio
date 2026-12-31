@@ -12,5 +12,7 @@
   "waitingRoom.doctorDelayed.title": "Termin verspätet",
   "waitingRoom.doctorDelayed.message": "Ihr Arzt teilt Ihnen mit, dass sich der Termin um {{doctorDelayInMinute}} Min verzögert (voraussichtliche Uhrzeit: {{startTime}})",
   "waitingRoom.connectionLost": "Verbindung unterbrochen. Wir versuchen, Sie wieder zu verbinden… Schließen Sie diese Seite nicht.",
-  "participant.byPhone": "{{name}}, per Telefon"
+  "participant.byPhone": "{{name}}, per Telefon",
+  "recording.popup.title": "Aufzeichnung",
+  "recording.popup.subtitle": "Dieses Meeting wird aufgezeichnet"
 }
