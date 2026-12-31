@@ -109,14 +109,6 @@ const MeetingRoom = ({ fullSize = false, className }: MeetingRoomProps): ReactEl
         }
         captionsState={captionsState}
       />
-      {isRecording && !archiveIdStartedBySelf && (
-        <PopupAlert
-          title={t('recording.popup.title')}
-          message={t('recording.popup.subtitle')}
-          severity="info"
-          timeout={RECORDING_POPUP_TIMEOUT_MS}
-        />
-      )}
       {reconnecting && (
         <PopupAlert
           title={t('connectionAlert.reconnecting.title')}
@@ -130,6 +122,14 @@ const MeetingRoom = ({ fullSize = false, className }: MeetingRoomProps): ReactEl
           title={t('connectionAlert.quality.title')}
           message={t('connectionAlert.quality.message')}
           severity="warning"
+        />
+      )}
+      {isRecording && !archiveIdStartedBySelf && (
+        <PopupAlert
+          title={t('recording.popup.title')}
+          message={t('recording.popup.subtitle')}
+          severity="info"
+          timeout={RECORDING_POPUP_TIMEOUT_MS}
         />
       )}
     </Box>

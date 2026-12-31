@@ -185,7 +185,7 @@ export const ZOOM_STEP = 0.25;
 export const ABSOLUTE_DISTANCE_THRESHOLD_REM_VALUE = 0.75;
 
 /**
- * @constant {number} RECORDING_POPUP_TIMEOUT_MS - The duration in milliseconds for which the recording notice is displayed before automatically closing.
+ * @constant {number} RECORDING_POPUP_TIMEOUT_MS - The duration in milliseconds for which the recording consent popup is displayed before automatically closing.
  */
 export const RECORDING_POPUP_TIMEOUT_MS = 5000;
 

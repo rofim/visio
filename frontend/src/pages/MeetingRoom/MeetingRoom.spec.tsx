@@ -267,6 +267,27 @@ describe('MeetingRoom', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('informs the participants again when the recording resumes', async () => {
+    let archiveId: string | null = 'archive-123';
+    const { rerender } = render(<MeetingRoom />, {
+      sessionContext: {
+        __interceptor: (context) => {
+          context.joinRoom = vi.fn();
+          context.archiveId = archiveId;
+        },
+      },
+    });
+    expect(await screen.findByText('This meeting is being recorded')).toBeVisible();
+
+    archiveId = null;
+    rerender(<MeetingRoom />);
+    expect(screen.queryByText('This meeting is being recorded')).not.toBeInTheDocument();
+
+    archiveId = 'archive-456';
+    rerender(<MeetingRoom />);
+    expect(await screen.findByText('This meeting is being recorded')).toBeVisible();
+  });
+
   it('does not mention any recording when nothing is recorded', async () => {
     initCredentialsToken();
     render(<MeetingRoom />, {
